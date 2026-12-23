@@ -3,7 +3,7 @@
   python3 generuj.py plik.zip [RRRR-MM-DD]   z pliku na dysku
   python3 generuj.py --pobierz               pobiera aktualny plik ze strony ZIM (robi to GitHub raz dziennie)
 Gdy dane są podejrzane, kończy się błędem i zostawia poprzedni plik."""
-import collections, csv, datetime, io, json, re, sys, urllib.parse, urllib.request, zipfile
+import collections, csv, datetime, io, json, math, re, sys, urllib.parse, urllib.request, zipfile
 STRONA = "https://zimslupsk.pl/otwarte-dane.html"
 
 def pobierz(u):
@@ -44,14 +44,14 @@ linie = {r["route_id"]: r["route_short_name"] or r["route_id"] for r in R("route
 stopy = R("stops.txt"); nr = {s["stop_id"]: i for i, s in enumerate(stopy)}
 czasy = collections.defaultdict(list)
 for x in R("stop_times.txt"): czasy[x["trip_id"]].append((int(x["stop_sequence"]), mn(x["departure_time"]), nr[x["stop_id"]]))
-wz, uslugi, kursy = {}, {}, collections.defaultdict(list)
+wz, uslugi, kursy, ksz_wz = {}, {}, collections.defaultdict(list), {}
 for t in R("trips.txt"):
     v = sorted(czasy[t["trip_id"]])
     if len(v) < 2: continue
     kier = re.sub(r"\s*/\s*", " / ", t["trip_headsign"].strip())
     w = (linie[t["route_id"]], int(t["direction_id"] or 0), kier, tuple(x[2] for x in v), tuple(x[1] - v[0][1] for x in v))
     u = uslugi.setdefault(t["service_id"], len(uslugi))
-    kursy[u].append((wz.setdefault(w, len(wz)), v[0][1]))
+    kursy[u].append((wz.setdefault(w, len(wz)), v[0][1])); ksz_wz.setdefault(w, t.get("shape_id", ""))
 
 daty = sorted(k for k, v in dni.items() if v)
 n = sum(map(len, kursy.values()))
@@ -63,5 +63,29 @@ out = {"wydanie": wydanie, "od": daty[0], "do": daty[-1],
        "dni": {k: sorted(uslugi[s] for s in dni[k] if s in uslugi) for k in daty},
        "p": [[s["stop_name"], s["stop_code"].split("/")[-1].zfill(2), round(float(s["stop_lat"]), 5), round(float(s["stop_lon"]), 5)] for s in stopy],
        "w": [list(w) for w in wz], "k": {u: sorted(v) for u, v in sorted(kursy.items())}}
+# przebieg linii na mapę (shapes.txt): trasy.json, uproszczony do kilku metrów i wczytywany dopiero z mapą
+def uprosc(P, eps=6):
+    st, ost, kx = [(0, len(P) - 1)], {0, len(P) - 1}, math.cos(math.radians(54.5))
+    while st:
+        a, b = st.pop(); ax, ay, bx, by = P[a][1] * kx, P[a][0], P[b][1] * kx, P[b][0]; L = math.hypot(bx - ax, by - ay); naj = (0, None)
+        for i in range(a + 1, b):
+            px, py = P[i][1] * kx, P[i][0]; d = abs((bx - ax) * (ay - py) - (ax - px) * (by - ay)) / L if L else math.hypot(px - ax, py - ay)
+            if d * 1.112 > naj[0]: naj = (d * 1.112, i)
+        if naj[0] > eps: ost.add(naj[1]); st += [(a, naj[1]), (naj[1], b)]
+    return [P[i] for i in sorted(ost)]
+ksz = collections.defaultdict(list)
+for x in R("shapes.txt"): ksz[x["shape_id"]].append((int(x["shape_pt_sequence"]), round(float(x["shape_pt_lat"]) * 1e5), round(float(x["shape_pt_lon"]) * 1e5)))
+def koduj(v):
+    P = uprosc([q[1:] for q in sorted(v)]); o = [*P[0]]
+    for a, b in zip(P, P[1:]): o += [b[0] - a[0], b[1] - a[1]]
+    return o
+lista, ktory = [], {}
+def ksztalt(i):
+    if i not in ktory:
+        k = koduj(ksz[i]) if ksz.get(i) else []
+        if k not in lista: lista.append(k)
+        ktory[i] = lista.index(k)
+    return ktory[i]
+json.dump({"wydanie": wydanie, "t": [ksztalt(ksz_wz[w]) for w in wz], "s": lista}, open("trasy.json", "w"), separators=(",", ":"))
 json.dump(out, open("miasto.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 print("miasto.json: wydanie", wydanie, "|", daty[0], "–", daty[-1], "| kursów", n, "| wzorców", len(wz))
