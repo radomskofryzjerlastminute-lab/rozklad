@@ -11,7 +11,7 @@
     "200": ["Autobus 200, PKS Słupsk", [["e-podróżnik", "https://www.e-podroznik.pl/rozklad-jazdy-pks-autobusy/1222-pks-slupsk"]], "U kierowcy zapłacisz gotówką."],
     "500": ["Autobus 500, Nord Express", [["Nord Express", "https://nordexpress.pl/"], ["e-podróżnik", "https://www.e-podroznik.pl/1340,rozklad-jazdy-pks-slupsk.html"]], "U kierowcy zapłacisz gotówką lub kartą."] };
   function kup(L) { return L.map(function (k) { var x = KUP[k]; return '<div class="kup"><b>' + x[0] + '</b><div class="rz">' + x[1].map(function (l) { return '<a class="ch" target="_blank" rel="noopener" href="' + l[1] + '">' + l[0] + " ↗</a>"; }).join("") + "</div><small>" + x[2] + "</small></div>"; }).join(""); }
-  var PIESZO = 75, PROMIEN = 1500, MX = 0.6464, MY = 1.112; // metry na minutę; najdalszy przystanek; metry na 0,00001 stopnia (długość i szerokość)
+  var PIESZO = 75, PROMIEN = 1500, ZAPAS = 3, MX = 0.6464, MY = 1.112; // metry na minutę; najdalszy przystanek; minuty zapasu na przesiadkę; metry na 0,00001 stopnia (długość i szerokość)
   var K, M, U, A = null, G = null, S = [], sasiad = [], pseudo = [], ladowanie = null, trasy = null, od = null, cel = null, kiedy = null, wyn = null, start = 0, mapy = {}, komunikat = "";
   function $(i) { return document.getElementById(i); }
   function zl(x) { return x.toFixed(2).replace(".", ",") + " zł"; }
@@ -97,7 +97,7 @@
         var w = T[i], c = -1, wsi = 0;
         for (var j = 0; j < w.s.length; j++) {
           var s = w.s[j]; if (c >= 0) { var a = w.t[c] + w.r[j]; if (a < naj[s] && a < bie[s] && a < celT) { bie[s] = a; naj[s] = a; R[s] = { w: w, c: w.t[c], a: wsi, b: j }; nowe[s] = 1; } }
-          if (j < w.s.length - 1 && pop[s] < INF) { var q = pierwszy(w.t, pop[s] + 1 - w.r[j]); if (q < w.t.length && (c < 0 || q < c)) { c = q; wsi = j; } }
+          if (j < w.s.length - 1 && pop[s] < INF) { var q = pierwszy(w.t, pop[s] + (k > 1 ? ZAPAS : 1) - w.r[j]); if (q < w.t.length && (c < 0 || q < c)) { c = q; wsi = j; } }
         }
       });
       var J = Object.assign({}, R), jaz = bie.slice(), pie = {}; Object.keys(nowe).forEach(function (s) { sasiad[s].forEach(function (x) { var a = bie[s] + x[1]; if (a < naj[x[0]] && a < (pie[x[0]] ? pie[x[0]].t : INF)) pie[x[0]] = { t: a, z: +s, m: x[1], d: x[2] }; }); });
