@@ -12,3 +12,6 @@ Adres: https://rozklad.naszlastminute.pl (GitHub Pages, plik `CNAME` – nie usu
 - przed 1 stycznia 2027: komunikat ZIM o linii 11 (ostrzeżenie jest w `app.js`, funkcja `uwaga11`),
 - przed 14 marca 2027: nowy rozkład SKM R22,
 - przed 1 maja 2027: rozkłady letnie PKS 200 i Nord Express 500.
+
+## Kawa
+Karta „Postaw kawę” jest pod każdą zakładką (`index.html`, sekcja `id="kawa"`), kod QR to `kawa-qr.png`. Link: https://buycoffee.to/kawadlalastminute. Nie usuwać.

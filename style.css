@@ -39,3 +39,6 @@ input{width:100%;min-height:50px;background:var(--pole);border:2px solid var(--l
 .trasa button{display:block;width:100%;min-height:46px;text-align:left;border:0;border-top:1px solid var(--lin);background:none;cursor:pointer;padding:8px 0}.trasa li{display:block;padding:0;border:0}.trasa li:first-child button{border:0}
 .godz{display:block}.godz li{display:grid;grid-template-columns:40px 1fr;align-items:baseline}.godz b{font-size:18px}.godz span{display:inline-block;min-width:38px;font-variant-numeric:tabular-nums}.godz .minelo{opacity:.5}
 input[type=date]{width:auto;min-height:46px;padding:6px 10px}
+#kawa{margin-top:28px;background:var(--k);border-radius:20px;padding:18px;display:flex;gap:18px;align-items:flex-start}
+#kawa>*{margin-top:0}#kawa>div{flex:1}#kawa>div>*+*{margin-top:12px}#kawa img{flex:none;border-radius:12px;background:#fff}#kawa h2{font-size:19px}#kawa .ch{display:inline-flex;align-items:center;text-decoration:none}
+@media(max-width:520px){#kawa{flex-direction:column}}
