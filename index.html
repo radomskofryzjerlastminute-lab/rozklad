@@ -2,8 +2,8 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8">
-<title>Kiedy odjazd? Rozkład jazdy Słupsk i Ustka</title>
-<meta name="description" content="Najbliższe odjazdy autobusów miejskich w Słupsku oraz pociągi i autobusy Słupsk–Ustka na jednej liście.">
+<title>Kiedy odjazd? Dojazd i rozkład jazdy, Słupsk i Ustka</title>
+<meta name="description" content="Wpisz adres i zobacz, jak dojechać: autobusy miejskie w Słupsku, pociągi i autobusy do Ustki, czas dojścia, przesiadki, cena biletu i trasa na mapie.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#a8321c">
 <link rel="canonical" href="https://rozklad.naszlastminute.pl/">
@@ -13,13 +13,14 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="ikona.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="ikona-180.png">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <header><div class="sr"><img src="ikona.svg" width="52" height="52" alt=""><div><h1>Kiedy odjazd?</h1><p>Słupsk, Ustka i okolice</p></div><time id="zegar"></time></div></header>
-<nav aria-label="Zakładki"><button type="button" data-v="odjazdy">Odjazdy</button><button type="button" data-v="ustka">Słupsk–Ustka</button><button type="button" data-v="linie">Linie</button><button type="button" data-v="pomoc">Pomoc</button></nav>
+<nav aria-label="Zakładki"><button type="button" data-v="dojazd">Dojazd</button><button type="button" data-v="odjazdy">Odjazdy</button><button type="button" data-v="ustka">Słupsk–Ustka</button><button type="button" data-v="linie">Linie</button><button type="button" data-v="pomoc">Pomoc</button></nav>
 <main>
   <noscript><p>Do działania potrzebny jest włączony JavaScript.</p></noscript>
+  <section id="dojazd" hidden></section>
   <section id="odjazdy" hidden>
     <div class="pole"><label for="skad">Przystanek w Słupsku i okolicy</label><input id="skad" type="search" autocomplete="off" placeholder="Np. Dworzec, Wojska Polskiego"><div class="podp" id="podpS" hidden></div></div>
     <div id="start"></div>
@@ -31,6 +32,12 @@
     <h2>Skąd są godziny</h2>
     <div id="zrodla"></div>
     <p class="uw">To godziny z rozkładu, a nie położenie pojazdów na żywo. Przed ważną podróżą sprawdź komunikaty przewoźnika.</p>
+    <h2>Gdzie kupić bilet</h2>
+    <div id="kupB"></div>
+    <p class="cicho">Linki prowadzą do przewoźników i ich sprzedawców. Nic na nich nie zarabiamy.</p>
+    <h2>Jak liczymy dojazd</h2>
+    <p>Adresy, chodniki i mapa pochodzą z OpenStreetMap, © <a target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">autorzy OpenStreetMap</a>. Trasę dojścia i połączenie liczy Twój telefon. Lokalizacji i adresów nigdzie nie wysyłamy. Gdy otworzysz mapę, jej obrazki pobierają się z serwera OpenStreetMap.</p>
+    <p>Dojście liczymy dla spokojnego marszu, 4,5 km na godzinę. Nie mamy rozkładu autobusów jeżdżących po samej Ustce, dlatego tam pokazujemy dojście pieszo od dworca lub przystanku.</p>
     <h2>Czego tu nie ma</h2>
     <p>Pociągów dalekobieżnych PKP Intercity do Ustki, autobusów firmy Ramzes oraz innych linii PKS i Nord Express.</p>
     <h2>Dodaj do ekranu telefonu</h2>
@@ -40,6 +47,7 @@
     <p>Coś się nie zgadza? Napisz: <a href="mailto:kontakt@naszlastminute.pl?subject=Kiedy%20odjazd%3F">kontakt@naszlastminute.pl</a></p>
     <p class="cicho">Nasz Last Minute. Aplikacja nieoficjalna, niezwiązana z przewoźnikami. Ulubione i lokalizacja zostają w Twoim telefonie.</p>
   </section>
+  <p id="filmP"><button type="button" class="ch" data-film="film-odjazd.mp4">▶ Zobacz film o aplikacji</button></p>
   <section id="kawa" aria-labelledby="hk">
     <img src="kawa-qr.png" alt="Kod QR do BuyCoffee" width="112" height="112" loading="lazy">
     <div>
@@ -50,6 +58,8 @@
     </div>
   </section>
 </main>
-<script src="app.js?v=3"></script>
+<dialog id="film" aria-label="Film o aplikacji"><button type="button" id="filmX">Zamknij</button><video controls playsinline preload="none" width="1080" height="1920" poster="film-odjazd.jpg"></video></dialog>
+<script src="dojazd.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

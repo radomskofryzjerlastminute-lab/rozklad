@@ -110,7 +110,7 @@
       return "<li" + (min ? ' class="minelo"' : "") + '><span class="nr ' + (p.t === "pociag" ? "poc" : p.l === "200" ? "p200" : "n500") + '">' + esc(p.l) + "</span><span>" + (p.t === "pociag" ? "Pociąg " : "Autobus ") + esc(p.n) + "<small>" + esc(st[0]) + (x[1] !== null ? " → " + hm(x[1]) + " " + esc(st[1]) : "") + "</small>" + (x === ost ? '<small class="ost">Ostatni ' + (ust.typ ? "z listy" : "kurs") + "</small>" : "") + '</span><span class="t">' + hm(x[0]) + (x[0] >= 1440 ? "<small>po północy</small>" : d === t.d && !min ? "<small>" + za(x[0] - t.m) + "</small>" : "") + "</span></li>";
     }).join("") + "</ul>";
     else if (U.dni[d]) h += "<p>Na ten dzień nie ma już kursów na liście.</p>";
-    h += '<p class="cicho">Sprawdzone u przewoźników ' + krotka(U.spr) + ". Autobusy zatrzymują się też po drodze, a podane godziny dotyczą głównych przystanków.</p>";
+    h += '<p class="cicho">Sprawdzone u przewoźników ' + krotka(U.spr) + ". Autobusy zatrzymują się też po drodze, a podane godziny dotyczą głównych przystanków.</p><h2>Kup bilet do Ustki</h2><p class=\"cicho\">Bilet normalny: pociąg 9 zł, autobus 10,50 zł. Ceny sprawdzone 23.12.2026.</p><div class=\"bil\">" + window.Dojazd.kup(["R22", "200", "500"]) + "</div>";
     $("ustka").innerHTML = h;
   }
 
@@ -144,27 +144,28 @@
     box.innerHTML = h;
   }
   function zrodla() {
+    $("kupB").innerHTML = window.Dojazd.kup(["miasto", "R22", "200", "500"]);
     $("zrodla").innerHTML = '<ul class="lista">' + [["Autobusy miejskie w Słupsku", M.zrodlo + ". Dane z " + krotka(M.wydanie) + ", ważne do " + krotka(M.do), M.url]].concat(U.przew.map(function (p) { return [(p.t === "pociag" ? "Pociągi " : "Autobusy ") + p.n + ", linia " + p.l, "Sprawdzone " + krotka(p.spr) + ". Pokazujemy do " + krotka(p.do), p.url]; })).map(function (x) { return '<li style="display:block"><b>' + esc(x[0]) + "</b><small>" + esc(x[1]) + '</small><small><a target="_blank" rel="noopener" href="' + esc(x[2]) + '">Strona przewoźnika</a></small></li>'; }).join("") + "</ul>";
   }
 
   /* ---- nawigacja: stan w adresie, więc działa „wstecz” ---- */
-  var stan = { v: "odjazdy" };
+  var stan = { v: "dojazd" }, WID = ["dojazd", "odjazdy", "ustka", "linie", "pomoc"];
   function rysuj() {
-    ["odjazdy", "ustka", "linie", "pomoc"].forEach(function (v) { $(v).hidden = v !== stan.v; });
+    WID.forEach(function (v) { $(v).hidden = v !== stan.v; });
     document.querySelectorAll("nav button").forEach(function (b) { if (b.dataset.v === stan.v) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
-    if (stan.v === "odjazdy") { startOdj(); przystanek(); } else if (stan.v === "ustka") ustka(); else if (stan.v === "linie") linia();
+    if (stan.v === "dojazd") window.Dojazd.pokaz(); else if (stan.v === "odjazdy") { startOdj(); przystanek(); } else if (stan.v === "ustka") ustka(); else if (stan.v === "linie") linia();
   }
   function hash() { return "#" + stan.v + (stan.v === "odjazdy" && stan.p ? "=" + encodeURIComponent(stan.p) + (stan.c ? "&do=" + encodeURIComponent(stan.c) : "") : stan.v === "ustka" ? "=" + ust.k : "="); }
   function ustaw(o) { stan = Object.assign({ v: "odjazdy" }, o); try { history.pushState(null, "", hash()); } catch (e) { } rysuj(); window.scrollTo(0, 0); }
   function zHash() {
-    var m = /^#(odjazdy|ustka|linie|pomoc)(?:=([^&]*))?(?:&do=(.*))?$/.exec(location.hash) || [], dk = function (x) { try { return decodeURIComponent(x || ""); } catch (e) { return ""; } };
-    stan = { v: m[1] || pam("odj_widok") || "odjazdy" }; if (["odjazdy", "ustka", "linie", "pomoc"].indexOf(stan.v) < 0) stan.v = "odjazdy";
+    var m = /^#(dojazd|odjazdy|ustka|linie|pomoc)(?:=([^&]*))?(?:&do=(.*))?$/.exec(location.hash) || [], dk = function (x) { try { return decodeURIComponent(x || ""); } catch (e) { return ""; } };
+    stan = { v: m[1] || pam("odj_widok4") || "dojazd" }; if (WID.indexOf(stan.v) < 0) stan.v = "dojazd";
     if (stan.v === "odjazdy") { if (idx[dk(m[2])]) stan.p = dk(m[2]); if (stan.p && idx[dk(m[3])]) stan.c = dk(m[3]); }
     if (stan.v === "ustka" && m[1]) ust.k = m[2] === "us" ? "us" : "su"; if (stan.v === "linie") lin = null; rysuj();
   }
   document.addEventListener("click", function (e) {
-    var b = e.target.closest("button"); if (!b || !M) return; var x = b.dataset;
-    if (x.v) { dzien = null; lin = null; if (x.v !== "pomoc") pam("odj_widok", x.v); ustaw({ v: x.v }); }
+    var b = e.target.closest("button"); if (!b || !M || b.closest("#dojazd") || b.closest("#film")) return; var x = b.dataset;
+    if (x.v) { dzien = null; lin = null; if (x.v !== "pomoc") pam("odj_widok4", x.v); ustaw({ v: x.v }); }
     else if (x.p) { ileP = 12; ustaw({ p: x.p }); }
     else if ("gps" in x) { b.textContent = "Szukam…"; lokalizuj(); }
     else if (x.d) { dzien = x.d === teraz().d ? null : x.d; ileP = 12; ust.wcz = false; rysuj(); }
@@ -188,6 +189,7 @@
     return Promise.all([pobierz("miasto.json"), pobierz("ustka.json")]).then(function (r) {
       M = r[0]; U = r[1]; idx = {}; M.p.forEach(function (s) { idx[s[0]] = 1; }); nazwy = Object.keys(idx);
       linie = Object.keys(M.w.reduce(function (a, w) { a[w[0]] = 1; return a; }, {})).sort(function (a, b) { return a - b || a.localeCompare(b); }); zrodla();
+      window.Dojazd.gotowe({ teraz: teraz, hm: hm, esc: esc, norm: norm, plus: plus, dluga: dluga, krotka: krotka, kierunek: kierunek, pam: pam, uwaga11: function (d) { return M.wydanie < "2026-12-31" && d >= "2027-01-01" ? '<p class="uw">Linia 11: ZIM zapowiedział osobny komunikat o kursowaniu od 1 stycznia 2027. Sprawdź go przed podróżą.</p>' : ""; } }, M, U);
     });
   }
   if (/^#\w+$/.test(location.hash)) { try { history.replaceState(null, "", location.hash + "="); } catch (e) { } }
@@ -201,4 +203,15 @@
   }, 5000);
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible" && Date.now() - ost > 36e5) { ost = Date.now(); wczytaj().then(rysuj).catch(function () { }); } });
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () { });
+})();
+
+/* ---- film: wczytuje się dopiero po naciśnięciu przycisku ---- */
+(function () {
+  var d = document.getElementById("film"), v = d.querySelector("video");
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-film]");
+    if (b) { if (v.getAttribute("src") !== b.dataset.film) v.src = b.dataset.film; if (d.showModal) d.showModal(); else d.setAttribute("open", ""); var p = v.play(); if (p) p.catch(function () { }); }
+    else if (e.target === d || e.target.id === "filmX") { if (d.close) d.close(); else { d.removeAttribute("open"); v.pause(); } }
+  });
+  d.addEventListener("close", function () { v.pause(); });
 })();

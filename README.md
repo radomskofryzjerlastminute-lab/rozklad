@@ -13,5 +13,13 @@ Adres: https://rozklad.naszlastminute.pl (GitHub Pages, plik `CNAME` – nie usu
 - przed 14 marca 2027: nowy rozkład SKM R22,
 - przed 1 maja 2027: rozkłady letnie PKS 200 i Nord Express 500.
 
+## Dojazd (od 23.12.2026)
+- `dojazd.js`: wyszukiwanie połączeń od adresu do adresu, z dojściem pieszo, przesiadkami (do trzech przejazdów), ceną i mapą. Wszystko liczy telefon, lokalizacji nigdzie nie wysyłamy.
+- **Ceny (`CENY`) i miejsca sprzedaży (`KUP`) są na początku `dojazd.js`.** Sprawdzać przy każdej zmianie cennika: ZIM, PKS 200, Nord Express 500, SKM (Taryfa Pomorska). Ceny do Ustki są też w tekście zakładki „Słupsk–Ustka” w `app.js`.
+- `trasy.json`: przebieg linii miejskich, tworzy go `generuj.py` razem z `miasto.json` (muszą być z tego samego wydania).
+- `adresy.json` i `piesze.bin`: adresy, miejsca, chodniki i przebieg tras do Ustki z OpenStreetMap. Tworzy je `teren.py`, GitHub uruchamia go raz w miesiącu („Adresy i chodniki z OpenStreetMap”). Podpis © autorzy OpenStreetMap jest obowiązkowy.
+- `leaflet.js`, `leaflet.css`: mapa (Leaflet 1.9.4, licencja BSD).
+- `film-odjazd.mp4` i `film-odjazd.jpg` pokazuje też portal, więc nie zmieniać nazw.
+
 ## Kawa
 Karta „Postaw kawę” jest pod każdą zakładką (`index.html`, sekcja `id="kawa"`), kod QR to `kawa-qr.png`. Link: https://buycoffee.to/kawadlalastminute. Nie usuwać.
