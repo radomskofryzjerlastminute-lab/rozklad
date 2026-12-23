@@ -7,10 +7,11 @@ OBSZARY = ["54.400,16.930,54.530,17.160", "54.555,16.810,54.602,16.910"]  # Słu
 KORYTARZ = "54.455,16.830,54.590,17.040"
 SERWERY = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter"]
 LAT0, LON0 = 54.39, 16.80
+GRAN = [tuple(map(float, o.split(","))) for o in OBSZARY + [KORYTARZ]]
 
 def pytaj(q):
     q = "[out:json][timeout:180];" + q
-    for proba in range(6):
+    for proba in range(12):
         u = SERWERY[proba % len(SERWERY)]
         try:
             r = urllib.request.Request(u, urllib.parse.urlencode({"data": q}).encode(), {"User-Agent": "rozklad.naszlastminute.pl kontakt@naszlastminute.pl"})
@@ -18,7 +19,7 @@ def pytaj(q):
             if d.get("elements"): return d["elements"]
             print("pusto", u, d.get("remark", ""))
         except Exception as e: print("blad", u, e)
-        time.sleep(15)
+        time.sleep(12 + 6 * proba)
     sys.exit("OpenStreetMap nie odpowiada, zostawiam poprzednie pliki")
 
 def m(a, b):  # metry
@@ -58,7 +59,7 @@ miejsca.sort()
 
 # ---- sieć ----
 def siec(el, ok):
-    N = {e["id"]: (e["lat"], e["lon"]) for e in el if e["type"] == "node"}; G = collections.defaultdict(dict)
+    N = {e["id"]: (e["lat"], e["lon"]) for e in el if e["type"] == "node" and any(a - .004 <= e["lat"] <= c + .004 and b - .006 <= e["lon"] <= d + .006 for a, b, c, d in GRAN)}; G = collections.defaultdict(dict)
     for e in el:
         if e["type"] != "way" or not (k := ok(e.get("tags", {}))): continue
         for a, b in zip(e["nodes"], e["nodes"][1:]):
@@ -125,13 +126,14 @@ def droga(N, G, a, b):
     while o[-1] != s: o.append(P[o[-1]])
     o = [N[x] for x in reversed(o)]; print("trasa km", round(sum(m(x, y) for x, y in zip(o, o[1:])) / 1000, 2)); return [W(o[i]) for i in uprosc(o, 8)]
 SL_K, SL_A, US_K = (54.46725, 17.01710), (54.46790, 17.01560), (54.57880, 16.86070)
-dab = next((p for n, r, p in prz if "browskiego" in n), (54.5806, 16.8610)); wt = next((p for n, r, p in prz if "ęzeł" in n or "worzec" in n), US_K)
+ust = next((p for n, p in st if n == "Ustka"), US_K); dab = next((p for n, r, p in prz if "browskiego" in n), None); wt = next((p for n, r, p in prz if "ęzeł" in n or "worzec" in n), None)
+print("WEZLY", dab, wt, ust); dab = dab or ust; wt = wt or ust
 Ns, Gs = siec(pytaj(f'(way["railway"="rail"]({KORYTARZ}););out body;>;out skel qt;'), lambda t: 1.0 if t.get("usage") == "main" or not t.get("service") else 4.0)
 WAGI = {"trunk": 1, "primary": 1, "secondary": 1.1, "tertiary": 1.3, "unclassified": 1.8, "residential": 1.9, "service": 3, "trunk_link": 1, "primary_link": 1, "secondary_link": 1.1, "living_street": 3}
 Nd, Gd = siec(pytaj(f'way["highway"~"^({"|".join(WAGI)})$"]({KORYTARZ});out body;>;out skel qt;'), lambda t: WAGI.get(t.get("highway"), 0))
 trasy = {"R22": droga(Ns, Gs, SL_K, US_K), "200": droga(Nd, Gd, SL_A, dab), "500": droga(Nd, Gd, SL_A, wt)}
 print("adresy", widziane, "ulic", len(u), "miejsc", len(miejsca), "sieć", len(ids), len(kraw), len(bin_), "trasy", {k: v and len(v) for k, v in trasy.items()})
 if widziane < 4000 or len(ids) < 8000 or not all(trasy.values()): sys.exit("Dane podejrzane, zostawiam poprzednie pliki")
-json.dump({"data": time.strftime("%Y-%m-%d"), "lat0": LAT0, "lon0": LON0, "m": miasta, "u": u, "x": miejsca, "trasy": trasy, "przyst": [[a, b, *W(p)] for a, b, p in prz], "stacje": [[n, *W(p)] for n, p in st if n]},
+json.dump({"data": time.strftime("%Y-%m-%d"), "lat0": LAT0, "lon0": LON0, "m": miasta, "u": u, "x": miejsca, "trasy": trasy, "wezly": {"dab": dab, "dw": wt, "st": ust}, "przyst": [[a, b, *W(p)] for a, b, p in prz], "stacje": [[n, *W(p)] for n, p in st if n]},
           open("adresy.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 open("piesze.bin", "wb").write(bin_)
