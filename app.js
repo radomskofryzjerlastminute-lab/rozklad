@@ -154,7 +154,7 @@
     document.querySelectorAll("nav button").forEach(function (b) { if (b.dataset.v === stan.v) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
     if (stan.v === "odjazdy") { startOdj(); przystanek(); } else if (stan.v === "ustka") ustka(); else if (stan.v === "linie") linia();
   }
-  function hash() { return "#" + stan.v + (stan.v === "odjazdy" && stan.p ? "=" + encodeURIComponent(stan.p) + (stan.c ? "&do=" + encodeURIComponent(stan.c) : "") : stan.v === "ustka" && ust.k === "us" ? "=us" : ""); }
+  function hash() { return "#" + stan.v + (stan.v === "odjazdy" && stan.p ? "=" + encodeURIComponent(stan.p) + (stan.c ? "&do=" + encodeURIComponent(stan.c) : "") : stan.v === "ustka" ? "=" + ust.k : "="); }
   function ustaw(o) { stan = Object.assign({ v: "odjazdy" }, o); try { history.pushState(null, "", hash()); } catch (e) { } rysuj(); window.scrollTo(0, 0); }
   function zHash() {
     var m = /^#(odjazdy|ustka|linie|pomoc)(?:=([^&]*))?(?:&do=(.*))?$/.exec(location.hash) || [], dk = function (x) { try { return decodeURIComponent(x || ""); } catch (e) { return ""; } };
@@ -190,8 +190,9 @@
       linie = Object.keys(M.w.reduce(function (a, w) { a[w[0]] = 1; return a; }, {})).sort(function (a, b) { return a - b || a.localeCompare(b); }); zrodla();
     });
   }
+  if (/^#\w+$/.test(location.hash)) { try { history.replaceState(null, "", location.hash + "="); } catch (e) { } }
   zegar(); podpowiedzi($("skad"), $("podpS"), function (n) { ileP = 12; ustaw({ p: n }); });
-  wczytaj().then(zHash).catch(function () { $("odjazdy").hidden = false; $("start").innerHTML = '<p class="uw">Nie udało się wczytać rozkładu. Sprawdź internet i otwórz aplikację ponownie.</p>'; });
+  wczytaj().then(zHash).then(function () { window.scrollTo(0, 0); }).catch(function () { $("odjazdy").hidden = false; $("start").innerHTML = '<p class="uw">Nie udało się wczytać rozkładu. Sprawdź internet i otwórz aplikację ponownie.</p>'; });
   var ost = Date.now(), pop = "";
   setInterval(function () { // co minutę odświeżamy listy, ale nie w trakcie pisania
     zegar(); var t = teraz().m; if (!M || t === pop) return; pop = t;
