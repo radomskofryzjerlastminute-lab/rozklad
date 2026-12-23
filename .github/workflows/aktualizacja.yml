@@ -1,0 +1,31 @@
+name: Aktualizacja rozkładu ZIM
+
+on:
+  schedule:
+    - cron: "23 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rozklad
+  cancel-in-progress: false
+
+jobs:
+  pobierz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pobierz dane ZIM
+        run: python3 generuj.py --pobierz
+      - name: Zapisz zmiany
+        run: |
+          git config user.name "rozklad[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add miasto.json
+          if git diff --cached --quiet; then echo "Bez zmian."; else
+            git commit -m "Nowy rozkład ZIM"
+            git push
+          fi
