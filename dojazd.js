@@ -187,6 +187,7 @@
   /* ---- wynik ---- */
   function nrk(w) { return '<span class="nr ' + (w.u ? (w.l === "R22" ? "poc" : w.l === "200" ? "p200" : "n500") : "") + '">' + K.esc(w.l) + "</span>"; }
   function pokazWynik() {
+    $("skroty").hidden = true; // skróty i kotek tylko, zanim wybierzesz cel
     $("dWyn").innerHTML = "<p>Szukam połączeń…</p>"; mapy = {};
     wczytaj().then(function () { licz(); rysujWynik(); }).catch(function (e) { if (window.console) console.error(e); brak(); });
   }
@@ -251,8 +252,8 @@
 
   /* ---- ekran ---- */
   function ekran() {
-    $("dojazd").innerHTML = '<form id="dF" autocomplete="off"><div class="trasaP"><div class="pole"><label for="dSkad">Skąd</label><input id="dSkad" type="search" autocomplete="off" placeholder="Moja lokalizacja"><div class="podp" id="dSkadP" hidden></div></div><button type="button" class="ch zam" id="dZam" aria-label="Zamień start i cel">⇅</button><div class="pole"><label for="dDokad">Dokąd</label><input id="dDokad" type="search" autocomplete="off" placeholder="Ulica i numer, miejsce lub przystanek"><div class="podp" id="dDokadP" hidden></div></div></div><div class="rz"><button type="button" class="ch" data-te aria-pressed="true">Teraz</button><button type="button" class="ch" data-po aria-pressed="false">Inna pora</button></div><div class="rz" id="dPora" hidden><input type="date" id="dD" aria-label="Dzień"><input type="time" id="dT" aria-label="Godzina wyjścia"></div><button type="submit" class="ch glowny" id="dSz">Szukaj połączeń</button></form><div id="dWyn" aria-live="polite"></div>';
-    pole("dSkad", function (x) { od = x; }); pole("dDokad", function (x) { cel = x; if (x && (od || !$("dSkad").value)) idz(); });
+    $("dojazd").innerHTML = '<form id="dF" autocomplete="off"><div class="trasaP"><div class="pole"><label for="dSkad">Skąd</label><input id="dSkad" type="search" autocomplete="off" placeholder="Moja lokalizacja"><div class="podp" id="dSkadP" hidden></div></div><button type="button" class="ch zam" id="dZam" aria-label="Zamień start i cel"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 20V5M3.500 8.500 7 5l3.500 3.500M17 4v15M13.500 15.500 17 19l3.500-3.500"/></svg></button><div class="pole"><label for="dDokad">Dokąd</label><input id="dDokad" type="search" autocomplete="off" placeholder="Np. Kościuszki 12"><div class="podp" id="dDokadP" hidden></div></div></div><div class="rz"><button type="button" class="ch" data-te aria-pressed="true"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/></svg>Teraz</button><button type="button" class="ch" data-po aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="5" width="17" height="15.500" rx="3"/><path d="M8 3v4M16 3v4M3.500 10h17"/></svg>Później</button></div><div class="rz" id="dPora" hidden><input type="date" id="dD" aria-label="Dzień"><input type="time" id="dT" aria-label="Godzina wyjścia"></div><button type="submit" class="ch glowny" id="dSz">Szukaj połączeń</button></form><div id="dWyn" aria-live="polite"></div>';
+    pole("dSkad", function (x) { od = x; }); pole("dDokad", function (x) { cel = x; if (!x) $("skroty").hidden = false; if (x && (od || !$("dSkad").value)) idz(); });
     $("dF").onsubmit = function (e) { e.preventDefault(); idz(); };
     $("dZam").onclick = function () { var a = $("dSkad"), b = $("dDokad"), t = a.value, x = od; if (/^Szukam/.test(t)) return; a.value = b.value; b.value = t; od = cel; cel = x; if (od && cel) idz(); };
     var pora = function () { kiedy = $("dD").value && $("dT").value ? { d: $("dD").value, m: +$("dT").value.slice(0, 2) * 60 + +$("dT").value.slice(3, 5) } : null; };
@@ -267,5 +268,10 @@
       else if ("pozniej" in x) { var l = wyn.L[wyn.L.length - 1]; start = l.od + 1; pokazWynik(); }
     });
   }
-  window.Dojazd = { kup: kup, gotowe: function (k, m, u) { K = k; M = m; U = u; if (A) { przystanki(); dzienny = {}; } }, pokaz: function () { if (!$("dF")) ekran(); wczytaj().catch(function () { }); }, _t: { podpowiedz: function (q) { return podpowiedz(q); }, licz: function (a, b, d, m) { od = a; cel = b; kiedy = { d: d, m: m }; start = 0; licz(); return wyn; }, kawalek: kawalek, S: function () { return S; } } };
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-szybki]"); if (!b || !K) return;
+    if (!$("dF")) ekran();
+    wczytaj().then(function () { var q = b.dataset.szybki, l = podpowiedz(q).filter(function (x) { return x.p; }), x = l.filter(function (y) { return y.l === q; })[0] || l[0]; if (!x) return; cel = { l: x.l, p: x.p }; $("dDokad").value = x.l; window.scrollTo(0, 0); idz(); }).catch(brak);
+  });
+  window.Dojazd = { maCel: function () { return !!(cel && wyn); }, kup: kup, gotowe: function (k, m, u) { K = k; M = m; U = u; if (A) { przystanki(); dzienny = {}; } }, pokaz: function () { if (!$("dF")) ekran(); wczytaj().catch(function () { }); }, _t: { podpowiedz: function (q) { return podpowiedz(q); }, licz: function (a, b, d, m) { od = a; cel = b; kiedy = { d: d, m: m }; start = 0; licz(); return wyn; }, kawalek: kawalek, S: function () { return S; } } };
 })();

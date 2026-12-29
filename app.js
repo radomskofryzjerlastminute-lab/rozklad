@@ -67,7 +67,7 @@
     var g = function (n, d) { return '<button type="button" class="ch" data-p="' + esc(n) + '">' + esc(n) + (d ? "<br><small>" + d + " m</small>" : "") + "</button>"; };
     if (u.length) h += "<h2>Ulubione</h2><div class=\"rz\">" + u.map(function (n) { return g(n); }).join("") + "</div>";
     if (gps && gps.length) h += '<h2 style="margin-top:18px">Najbliżej Ciebie</h2><div class="rz">' + gps.map(function (x) { return g(x[0], x[1]); }).join("") + '</div><p class="cicho">Odległość w linii prostej.</p>';
-    else h += '<button type="button" class="ch glowny" data-gps style="margin-top:12px">Znajdź najbliższe przystanki</button>' + (gps ? '<p class="cicho">' + (gps.brak || "") + "</p>" : "");
+    else h += '<button type="button" class="ch glowny" data-gps style="margin-top:12px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.500"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Najbliższe przystanki</button>' + (gps ? '<p class="cicho">' + (gps.brak || "") + "</p>" : "");
     h += '<h2 style="margin-top:18px">Często szukane</h2><div class="rz">' + ["Dworzec Kolejowy i Autobusowy", "CH Jantar", "Szpital", "Wojska Polskiego", "11 Listopada"].filter(function (n) { return idx[n]; }).map(function (n) { return g(n); }).join("") + "</div>";
     $("start").innerHTML = h;
   }
@@ -152,8 +152,8 @@
   var stan = { v: "dojazd" }, WID = ["dojazd", "odjazdy", "ustka", "linie", "pomoc"];
   function rysuj() {
     WID.forEach(function (v) { $(v).hidden = v !== stan.v; });
-    document.querySelectorAll("nav button").forEach(function (b) { if (b.dataset.v === stan.v) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
-    if (stan.v === "dojazd") window.Dojazd.pokaz(); else if (stan.v === "odjazdy") { startOdj(); przystanek(); } else if (stan.v === "ustka") ustka(); else if (stan.v === "linie") linia();
+    document.querySelectorAll("nav button,.py").forEach(function (b) { if (b.dataset.v === stan.v) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+    $("skroty").hidden = stan.v !== "dojazd" || window.Dojazd.maCel(); if (stan.v === "dojazd") window.Dojazd.pokaz(); else if (stan.v === "odjazdy") { startOdj(); przystanek(); } else if (stan.v === "ustka") ustka(); else if (stan.v === "linie") linia();
   }
   function hash() { return "#" + stan.v + (stan.v === "odjazdy" && stan.p ? "=" + encodeURIComponent(stan.p) + (stan.c ? "&do=" + encodeURIComponent(stan.c) : "") : stan.v === "ustka" ? "=" + ust.k : "="); }
   function ustaw(o) { stan = Object.assign({ v: "odjazdy" }, o); try { history.pushState(null, "", hash()); } catch (e) { } rysuj(); window.scrollTo(0, 0); }
@@ -164,7 +164,7 @@
     if (stan.v === "ustka" && m[1]) ust.k = m[2] === "us" ? "us" : "su"; if (stan.v === "linie") lin = null; rysuj();
   }
   document.addEventListener("click", function (e) {
-    var b = e.target.closest("button"); if (!b || !M || b.closest("#dojazd") || b.closest("#film")) return; var x = b.dataset;
+    var b = e.target.closest("button"); if (!b || !M || b.closest("#dojazd") || b.closest("#skroty") || b.closest("#film")) return; var x = b.dataset;
     if (x.v) { dzien = null; lin = null; if (x.v !== "pomoc") pam("odj_widok4", x.v); ustaw({ v: x.v }); }
     else if (x.p) { ileP = 12; ustaw({ p: x.p }); }
     else if ("gps" in x) { b.textContent = "Szukam…"; lokalizuj(); }
